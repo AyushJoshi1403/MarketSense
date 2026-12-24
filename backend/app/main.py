@@ -2,6 +2,8 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.analytics.mf_metrics import compute_mf_metrics
+from app.analytics.scoring import score_stock
 from app.db import init_db
 from app.ingestion.mutual_funds import fetch_mutual_fund_nav, search_mutual_funds
 from app.ingestion.stocks import fetch_stock_history
@@ -16,7 +18,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="MarketSense API",
     description="Open-source NSE/BSE stock & Indian mutual fund analytics engine (educational use only).",
-    version="0.1.0",
+    version="0.2.0",
     lifespan=lifespan,
 )
 
@@ -34,7 +36,7 @@ def health_check():
     return {
         "status": "ok",
         "service": "MarketSense",
-        "version": "0.1.0",
+        "version": "0.2.0",
     }
 
 
@@ -44,6 +46,14 @@ def get_stock(symbol: str, period: str = Query("1y", description="e.g. 6mo, 1y, 
     if data.get("error"):
         raise HTTPException(status_code=404, detail=data["error"])
     return data
+
+
+@app.get("/api/stocks/{symbol}/score")
+def get_stock_score(symbol: str, period: str = Query("1y")):
+    result = score_stock(symbol, period=period)
+    if result.get("error"):
+        raise HTTPException(status_code=404, detail=result["error"])
+    return result
 
 
 @app.get("/api/mf/search")
@@ -57,3 +67,11 @@ def get_mutual_fund(scheme_code: str):
     if not data.get("history"):
         raise HTTPException(status_code=404, detail="Mutual fund scheme not found.")
     return data
+
+
+@app.get("/api/mf/{scheme_code}/metrics")
+def get_mf_metrics(scheme_code: str, risk_free_rate: float = Query(6.5)):
+    result = compute_mf_metrics(scheme_code, risk_free_rate=risk_free_rate)
+    if result.get("error"):
+        raise HTTPException(status_code=404, detail=result["error"])
+    return result
