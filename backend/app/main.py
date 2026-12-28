@@ -7,6 +7,8 @@ from app.analytics.scoring import score_stock
 from app.db import init_db
 from app.ingestion.mutual_funds import fetch_mutual_fund_nav, search_mutual_funds
 from app.ingestion.stocks import fetch_stock_history
+from pydantic import BaseModel
+from app.analytics.overlap import compute_overlap
 
 
 @asynccontextmanager
@@ -75,3 +77,25 @@ def get_mf_metrics(scheme_code: str, risk_free_rate: float = Query(6.5)):
     if result.get("error"):
         raise HTTPException(status_code=404, detail=result["error"])
     return result
+
+
+class HoldingItem(BaseModel):
+    symbol: str
+    weight: float
+
+
+class OverlapRequest(BaseModel):
+    portfolio_a_name: str = "Portfolio A"
+    holdings_a: list[HoldingItem]
+    portfolio_b_name: str = "Portfolio B"
+    holdings_b: list[HoldingItem]
+
+
+@app.post("/api/portfolio/overlap")
+def get_portfolio_overlap(payload: OverlapRequest):
+    return compute_overlap(
+        payload.portfolio_a_name,
+        [h.model_dump() for h in payload.holdings_a],
+        payload.portfolio_b_name,
+        [h.model_dump() for h in payload.holdings_b],
+    )
