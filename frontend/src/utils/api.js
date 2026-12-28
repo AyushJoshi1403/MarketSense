@@ -21,18 +21,6 @@ export const api = {
     request(
       `/api/mf/${encodeURIComponent(schemeCode)}/metrics?risk_free_rate=${riskFreeRate}`,
     ),
-  export const api = {
-  health: () => request("/api/health"),
-  stock: (symbol, period = "1y") =>
-    request(`/api/stocks/${encodeURIComponent(symbol)}?period=${period}`),
-  stockScore: (symbol, period = "1y") =>
-    request(`/api/stocks/${encodeURIComponent(symbol)}/score?period=${period}`),
-  searchMF: (q) => request(`/api/mf/search?q=${encodeURIComponent(q)}`),
-  mfNav: (schemeCode) => request(`/api/mf/${encodeURIComponent(schemeCode)}`),
-  mfMetrics: (schemeCode, riskFreeRate = 6.5) =>
-    request(`/api/mf/${encodeURIComponent(schemeCode)}/metrics?risk_free_rate=${riskFreeRate}`),
-
-  // <-- Paste portfolioOverlap here
   portfolioOverlap: async (payload) => {
     const res = await fetch(`${API_BASE}/api/portfolio/overlap`, {
       method: "POST",
@@ -45,5 +33,4 @@ export const api = {
     }
     return res.json();
   },
-};
 };
