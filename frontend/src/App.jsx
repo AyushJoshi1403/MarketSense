@@ -10,6 +10,7 @@ import {
 } from "recharts";
 import { api } from "./utils/api";
 import ScoreCard from "./components/ScoreCard";
+import OverlapTab from "./components/OverlapTab";
 
 const WATCHLIST = ["RELIANCE", "TCS", "HDFCBANK", "INFY", "ICICIBANK"];
 
@@ -118,6 +119,16 @@ export default function App() {
               }`}
             >
               Mutual Funds
+            </button>
+            <button
+              onClick={() => setTab("overlap")}
+              className={`px-3 py-1.5 rounded-lg text-sm font-medium ${
+                tab === "overlap"
+                  ? "bg-emerald-500 text-slate-950"
+                  : "bg-slate-800 text-slate-300"
+              }`}
+            >
+              Overlap
             </button>
           </div>
         </div>
@@ -379,6 +390,17 @@ export default function App() {
               </div>
             </div>
           </section>
+        )}
+        {tab === "stocks" ? (
+          <section className="space-y-5">
+            {/* ...existing stocks code... */}
+          </section>
+        ) : tab === "mf" ? (
+          <section className="space-y-5">
+            {/* ...existing mutual funds code... */}
+          </section>
+        ) : (
+          <OverlapTab />
         )}
       </main>
     </div>
