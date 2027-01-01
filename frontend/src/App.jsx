@@ -11,6 +11,7 @@ import {
 import { api } from "./utils/api";
 import ScoreCard from "./components/ScoreCard";
 import OverlapTab from "./components/OverlapTab";
+import ScreenerTab from "./components/ScreenerTab";
 
 const WATCHLIST = ["RELIANCE", "TCS", "HDFCBANK", "INFY", "ICICIBANK"];
 
@@ -119,6 +120,16 @@ export default function App() {
               }`}
             >
               Mutual Funds
+            </button>
+            <button
+              onClick={() => setTab("screener")}
+              className={`px-3 py-1.5 rounded-lg text-sm font-medium ${
+                tab === "screener"
+                  ? "bg-emerald-500 text-slate-950"
+                  : "bg-slate-800 text-slate-300"
+              }`}
+            >
+              Screener
             </button>
             <button
               onClick={() => setTab("overlap")}
@@ -399,6 +410,14 @@ export default function App() {
           <section className="space-y-5">
             {/* ...existing mutual funds code... */}
           </section>
+        ) : tab === "screener" ? (
+          <ScreenerTab
+            onSelectStock={(sym) => {
+              setSymbol(sym);
+              setTab("stocks");
+              loadStock(sym, period);
+            }}
+          />
         ) : (
           <OverlapTab />
         )}

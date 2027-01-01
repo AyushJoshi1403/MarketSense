@@ -18,9 +18,7 @@ export const api = {
   searchMF: (q) => request(`/api/mf/search?q=${encodeURIComponent(q)}`),
   mfNav: (schemeCode) => request(`/api/mf/${encodeURIComponent(schemeCode)}`),
   mfMetrics: (schemeCode, riskFreeRate = 6.5) =>
-    request(
-      `/api/mf/${encodeURIComponent(schemeCode)}/metrics?risk_free_rate=${riskFreeRate}`,
-    ),
+    request(`/api/mf/${encodeURIComponent(schemeCode)}/metrics?risk_free_rate=${riskFreeRate}`,),
   portfolioOverlap: async (payload) => {
     const res = await fetch(`${API_BASE}/api/portfolio/overlap`, {
       method: "POST",
@@ -33,4 +31,6 @@ export const api = {
     }
     return res.json();
   },
+  screener: (symbols = "RELIANCE,TCS,HDFCBANK,INFY,ICICIBANK,ITC,SBIN,LT", period = "1y") =>
+    request(`/api/screener?symbols=${encodeURIComponent(symbols)}&period=${period}`),
 };

@@ -58,6 +58,24 @@ def get_stock_score(symbol: str, period: str = Query("1y")):
     return result
 
 
+@app.get("/api/screener")
+def run_screener(
+    symbols: str = Query(
+        "RELIANCE,TCS,HDFCBANK,INFY,ICICIBANK,ITC,SBIN,LT",
+        description="Comma-separated NSE symbols",
+    ),
+    period: str = Query("1y"),
+):
+    tickers = [s.strip().upper() for s in symbols.split(",") if s.strip()][:15]
+    results = []
+    for sym in tickers:
+        score = score_stock(sym, period=period)
+        if not score.get("error"):
+            results.append(score)
+    results.sort(key=lambda x: x["confluence_score"], reverse=True)
+    return {"count": len(results), "results": results}
+
+
 @app.get("/api/mf/search")
 def mf_search(q: str = Query(..., min_length=2, description="Search mutual fund scheme name")):
     return {"results": search_mutual_funds(q)}
