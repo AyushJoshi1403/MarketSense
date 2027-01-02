@@ -9,14 +9,23 @@ import {
   CartesianGrid,
 } from "recharts";
 import { api } from "./utils/api";
+import { loadWatchlist, saveWatchlist } from "./utils/storage";
 import ScoreCard from "./components/ScoreCard";
 import OverlapTab from "./components/OverlapTab";
 import ScreenerTab from "./components/ScreenerTab";
 
-const WATCHLIST = ["RELIANCE", "TCS", "HDFCBANK", "INFY", "ICICIBANK"];
-
 export default function App() {
   const [tab, setTab] = useState("stocks");
+  const [watchlist, setWatchlist] = useState(() => loadWatchlist());
+
+  function toggleWatchlist(sym) {
+    const clean = sym.trim().toUpperCase();
+    if (!clean) return;
+    const next = watchlist.includes(clean)
+      ? watchlist.filter((s) => s !== clean)
+      : [...watchlist, clean];
+    setWatchlist(saveWatchlist(next.length > 0 ? next : ["RELIANCE"]));
+  }
 
   // Stocks state
   const [symbol, setSymbol] = useState("RELIANCE");
@@ -155,7 +164,7 @@ export default function App() {
         {tab === "stocks" ? (
           <section className="space-y-5">
             <div className="flex flex-wrap items-center gap-2">
-              {WATCHLIST.map((sym) => (
+              {watchlist.map((sym) => (
                 <button
                   key={sym}
                   onClick={() => {
@@ -197,6 +206,14 @@ export default function App() {
                 className="rounded-lg bg-emerald-500 px-4 py-1.5 text-sm font-semibold text-slate-950 disabled:opacity-50"
               >
                 {loading ? "Loading..." : "Analyze"}
+              </button>
+              <button
+                onClick={() => toggleWatchlist(symbol)}
+                className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-slate-300 hover:border-emerald-400"
+              >
+                {watchlist.includes(symbol.trim().toUpperCase())
+                  ? "★ Saved"
+                  : "☆ Save"}
               </button>
             </div>
 
@@ -412,6 +429,7 @@ export default function App() {
           </section>
         ) : tab === "screener" ? (
           <ScreenerTab
+            watchlist={watchlist}
             onSelectStock={(sym) => {
               setSymbol(sym);
               setTab("stocks");

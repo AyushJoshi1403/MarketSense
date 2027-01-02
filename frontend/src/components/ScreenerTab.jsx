@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { api } from "../utils/api";
 
-export default function ScreenerTab({ onSelectStock }) {
+export default function ScreenerTab({ watchlist = [], onSelectStock }) {
   const [input, setInput] = useState(
     "RELIANCE,TCS,HDFCBANK,INFY,ICICIBANK,ITC,SBIN,LT",
   );
@@ -37,6 +37,13 @@ export default function ScreenerTab({ onSelectStock }) {
           className="rounded-lg bg-emerald-500 px-4 py-1.5 text-sm font-semibold text-slate-950 disabled:opacity-50"
         >
           {loading ? "Scoring..." : "Run Screener"}
+        </button>
+        <button
+          type="button"
+          onClick={() => setInput(watchlist.join(","))}
+          className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-slate-300 hover:border-emerald-400"
+        >
+          Use Watchlist
         </button>
       </form>
 
